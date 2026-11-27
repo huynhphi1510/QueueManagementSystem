@@ -1,13 +1,17 @@
 #pragma once
-#include <iostream>
+
 #include <string>
 #include <vector>
 #include <algorithm>
-#include <limits>
+#include "Khachhang.h"
+#include "Queue.h"
 
 struct Cuathutuc
 {
-    std::string office_id, counter_name, status;
+    std::string office_id;
+    std::string counter_name;
+    std::string status; // "Dang mo", "Tam dong", "Dang bao tri"
+    Queue hangDoi;
 };
 
 inline bool compareByOfficeId(const Cuathutuc &a, const Cuathutuc &b)
@@ -15,56 +19,16 @@ inline bool compareByOfficeId(const Cuathutuc &a, const Cuathutuc &b)
     return a.office_id < b.office_id;
 }
 
-inline int binarySearchByOfficeId(const std::vector<Cuathutuc> &v, const std::string &id)
+inline int binarySearchByOfficeId(const std::vector<Cuathutuc> &dsCua, const std::string &targetId)
 {
-    auto it = std::lower_bound(v.begin(), v.end(), id,
+    auto it = std::lower_bound(dsCua.begin(), dsCua.end(), targetId,
                                [](const Cuathutuc &o, const std::string &key)
-                               { return o.office_id < key; });
-    if (it != v.end() && it->office_id == id)
-        return static_cast<int>(it - v.begin());
+                               {
+                                   return o.office_id < key;
+                               });
+    if (it != dsCua.end() && it->office_id == targetId)
+    {
+        return static_cast<int>(it - dsCua.begin());
+    }
     return -1;
 }
-
-inline void addOfficeWindow(std::vector<Cuathutuc> &v)
-{
-    Cuathutuc o;
-    std::cout << "Enter Office ID: ";
-    std::cin >> o.office_id;
-    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-
-    auto it = std::lower_bound(v.begin(), v.end(), o, compareByOfficeId);
-    if (it != v.end() && it->office_id == o.office_id)
-    {
-        std::cout << "-> Office ID already exists!\n";
-        return;
-    }
-    std::cout << "Enter Counter Name: ";
-    std::getline(std::cin, o.counter_name);
-    std::cout << "Enter Status: ";
-    std::getline(std::cin, o.status);
-
-    v.insert(it, std::move(o)); // no full sort needed
-    std::cout << "-> Office window added successfully!\n";
-}
-
-inline void updateOfficeWindow(std::vector<Cuathutuc> &v)
-{
-    std::string id;
-    std::cout << "Enter Office ID to edit: ";
-    std::cin >> id;
-    int i = binarySearchByOfficeId(v, id);
-    if (i == -1)
-    {
-        std::cout << "-> Office window not found with ID: " << id << "\n";
-        return;
-    }
-
-    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n'); //xóa sạch toàn bộ ký tự thừa trong bộ đệm, tránh tình trạng bị trôi lệnh getline khi người dùng nhập dữ liệu từ bàn phím.
-    std::cout << "Enter new Counter Name: ";
-    std::getline(std::cin, v[i].counter_name);
-    std::cout << "Enter new Status: ";
-    std::getline(std::cin, v[i].status);
-    std::cout << "-> Office window updated successfully!\n";
-}
-
-
