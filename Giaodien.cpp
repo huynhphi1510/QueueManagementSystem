@@ -32,16 +32,38 @@ inline void khoiTaoCuaThuTuc(std::vector<Cuathutuc> &dsCua)
     std::sort(dsCua.begin(), dsCua.end(), compareByOfficeId);
 }
 
+size_t utf8Length(const std::string& str) {
+    size_t len = 0;
+    for (unsigned char c : str) {
+        // Trong UTF-8, các byte phụ luôn bắt đầu bằng bit 10xxxxxx (0x80 đến 0xBF)
+        if ((c & 0xC0) != 0x80) {
+            len++;
+        }
+    }
+    return len;
+}
+
+// Hàm in chuỗi có căn lề chuẩn cho cả tiếng Việt có dấu
+std::string padRight(const std::string& str, size_t width) {
+    size_t visibleLen = utf8Length(str);
+    if (visibleLen >= width) return str;
+    return str + std::string(width - visibleLen, ' ');
+}
+
 inline void hienThiDanhSachCua(const std::vector<Cuathutuc> &dsCua)
 {
     std::cout << "\n+--------+--------------------------------+---------------+----------+\n";
-    std::cout << "| Mã Cửa | Tên Quầy / Phòng Ban           | Trạng Thái    | Đang Chờ |\n";
+    std::cout << "| " << padRight("Mã Cửa", 6)
+              << " | " << padRight("Tên Quầy / Phòng Ban", 30)
+              << " | " << padRight("Trạng Thái", 13)
+              << " | " << padRight("Đang Chờ", 8) << " |\n";
     std::cout << "+--------+--------------------------------+---------------+----------+\n";
+
     for (const auto &cua : dsCua)
     {
         std::cout << "| " << std::left << std::setw(6) << cua.office_id
-                  << " | " << std::left << std::setw(30) << cua.counter_name
-                  << " | " << std::left << std::setw(13) << cua.status
+                  << " | " << padRight(cua.counter_name, 30)
+                  << " | " << padRight(cua.status, 13)
                   << " | " << std::right << std::setw(8) << cua.hangDoi.count << " |\n";
     }
     std::cout << "+--------+--------------------------------+---------------+----------+\n";
@@ -250,3 +272,4 @@ inline void runInteractiveMenu()
         }
     } while (choice != 0);
 }
+
