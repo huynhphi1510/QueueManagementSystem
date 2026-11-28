@@ -10,7 +10,7 @@ struct Cuathutuc
 {
     std::string office_id;
     std::string counter_name;
-    std::string status; // "Dang mo", "Tam dong", "Dang bao tri"
+    std::string status; 
     Queue hangDoi;
 };
 

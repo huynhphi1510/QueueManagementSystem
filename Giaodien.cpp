@@ -75,6 +75,14 @@ inline std::string inputNonEmptyString(const std::string &prompt)
         std::cout << "  [Lỗi] Dữ liệu không được để trống! Vui lòng nhập lại.\n";
     }
 }
+inline std::string toUpperCase(std::string s)
+{
+    for (char &ch : s)
+    {
+        ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
+    }
+    return s;
+}
 
 inline void cuaThuTucGoiKhach(std::vector<Cuathutuc> &dsCua)
 {
@@ -269,12 +277,4 @@ inline void runInteractiveMenu()
             break;
         }
     } while (choice != 0);
-}
-inline std::string toUpperCase(std::string s)
-{
-    for (char &ch : s)
-    {
-        ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
-    }
-    return s;
 }
