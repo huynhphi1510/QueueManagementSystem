@@ -6,7 +6,6 @@
 #include <limits>
 #include <iomanip>
 #include <cassert>
-#include <cctype>
 #include "Cuathutuc.h"
 #include "Khachhanglayso.cpp"
 
@@ -75,14 +74,8 @@ inline std::string inputNonEmptyString(const std::string &prompt)
         std::cout << "  [Lỗi] Dữ liệu không được để trống! Vui lòng nhập lại.\n";
     }
 }
-inline std::string toUpperCase(std::string s)
-{
-    for (char &ch : s)
-    {
-        ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
-    }
-    return s;
-}
+
+
 
 inline void cuaThuTucGoiKhach(std::vector<Cuathutuc> &dsCua)
 {
@@ -144,7 +137,7 @@ inline void hienThiManHinhCho(const std::vector<Cuathutuc> &dsCua)
 inline void capNhatTrangThaiCua(std::vector<Cuathutuc> &dsCua)
 {
     hienThiDanhSachCua(dsCua);
-    std::string maCua = inputNonEmptyString("Nhập Mã cửa cần cập nhật trạng thái: ");
+    std::string maCua = toUpperCase(inputNonEmptyString("Nhập Mã cửa cần cập nhật trạng thái: "));
     int idx = binarySearchByOfficeId(dsCua, maCua);
 
     if (idx == -1)
@@ -227,9 +220,11 @@ inline void runInteractiveMenu()
         std::cout << "3. [Màn hình]   Hiển thị bảng gọi số chờ\n";
         std::cout << "4. [Quản lý]    Xem danh sách & Tìm kiếm cửa\n";
         std::cout << "5. [Quản lý]    Cập nhật trạng thái cửa thủ tục\n";
+        std::cout << "6. [Quản lý]    Thêm cửa thủ tục mới\n";
+        std::cout << "7. [Quản lý]    Sửa thông tin cửa thủ tục\n";
         std::cout << "0. Thoát chương trình & Giải phóng bộ nhớ\n";
         std::cout << "------------------------------------------------------\n";
-        choice = inputValidInt("Nhập chức năng cần thao tác (0-5): ", 0, 5);
+        choice = inputValidInt("Nhập chức năng cần thao tác (0-7): ", 0, 7);
 
         switch (choice)
         {
@@ -248,7 +243,7 @@ inline void runInteractiveMenu()
             int sub = inputValidInt("Bạn có muốn tìm kiếm chi tiết 1 cửa? (1: Có, 0: Không): ", 0, 1);
             if (sub == 1)
             {
-                std::string ma = inputNonEmptyString("Nhập Mã cửa cần tìm: ");
+                std::string ma = toUpperCase(inputNonEmptyString("Nhập Mã cửa cần tìm: "));
                 int idx = binarySearchByOfficeId(dsCuaThuTuc, ma);
                 if (idx != -1)
                 {
@@ -266,6 +261,12 @@ inline void runInteractiveMenu()
         }
         case 5:
             capNhatTrangThaiCua(dsCuaThuTuc);
+            break;
+        case 6:
+            addOfficeWindow(dsCuaThuTuc);
+            break;
+        case 7:
+            updateOfficeWindow(dsCuaThuTuc);
             break;
         case 0:
             std::cout << "\nĐang giải phóng toàn bộ hàng đợi (Queue) trên bộ nhớ Heap...\n";
