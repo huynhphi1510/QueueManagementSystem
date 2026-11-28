@@ -1,15 +1,18 @@
 #pragma once
+#include <iostream>
 #include <string>
 #include <vector>
 #include <algorithm>
+#include <limits>
+#include <cctype>
 #include "Khachhang.h"
 #include "Queue.h"
-#include <cctype>
+
 struct Cuathutuc
 {
     std::string office_id;
     std::string counter_name;
-    std::string status; 
+    std::string status;
     Queue hangDoi;
 };
 
@@ -31,6 +34,7 @@ inline int binarySearchByOfficeId(const std::vector<Cuathutuc> &dsCua, const std
     }
     return -1;
 }
+
 inline std::string toUpperCase(std::string s)
 {
     for (char &ch : s)

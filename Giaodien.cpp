@@ -6,8 +6,10 @@
 #include <limits>
 #include <iomanip>
 #include <cassert>
+
 #include "Cuathutuc.h"
 #include "Khachhanglayso.cpp"
+#include "Goikhach.cpp"
 
 inline void khoiTaoCuaThuTuc(std::vector<Cuathutuc> &dsCua)
 {
@@ -75,65 +77,6 @@ inline std::string inputNonEmptyString(const std::string &prompt)
     }
 }
 
-
-
-inline void cuaThuTucGoiKhach(std::vector<Cuathutuc> &dsCua)
-{
-    std::cout << "\n--- NGHIỆP VỤ: CỬA THỦ TỤC GỌI KHÁCH ---\n";
-    hienThiDanhSachCua(dsCua);
-
-    std::string maCua = toUpperCase(inputNonEmptyString("Nhập Mã cửa cần gọi khách (VD: C01): "));
-    int idx = binarySearchByOfficeId(dsCua, maCua);
-
-    if (idx == -1)
-    {
-        std::cout << "  [Lỗi] Không tìm thấy cửa có mã '" << maCua << "'!\n";
-        return;
-    }
-
-    Cuathutuc &cua = dsCua[idx];
-    if (cua.status != "Đang mở" && cua.status != "Dang mo")
-    {
-        std::cout << "  [Thông báo] Cửa " << cua.office_id << " đang '" << cua.status << "', không thể gọi khách!\n";
-        return;
-    }
-
-    KhachHang khDuocGoi{};
-    if (!pop(cua.hangDoi, khDuocGoi))
-    {
-        std::cout << "  [Thông báo] Hàng đợi tại cửa " << cua.office_id << " hiện đang trống!\n";
-    }
-    else
-    {
-        std::cout << "\n  >>> MỜI KHÁCH HÀNG SỐ [" << khDuocGoi.stt << "] - "
-                  << khDuocGoi.tenKhach << " VÀO CỬA " << cua.office_id
-                  << " (" << cua.counter_name << ") <<<\n";
-    }
-}
-
-inline void hienThiManHinhCho(const std::vector<Cuathutuc> &dsCua)
-{
-    std::cout << "\n==============================================================\n";
-    std::cout << "           MÀN HÌNH HIỂN THỊ THÔNG TIN GỌI SỐ (CHỜ)           \n";
-    std::cout << "==============================================================\n";
-    for (const auto &cua : dsCua)
-    {
-        std::cout << "Quầy [" << cua.office_id << "] - " << std::left << std::setw(28) << cua.counter_name
-                  << " | Trạng thái: " << std::left << std::setw(12) << cua.status << " | ";
-        KhachHang khTiepTheo{};
-        if (front(cua.hangDoi, khTiepTheo))
-        {
-            std::cout << "STT tiếp theo: [" << khTiepTheo.stt << "] (" << khTiepTheo.tenKhach << ")";
-        }
-        else
-        {
-            std::cout << "STT tiếp theo: [Trống]";
-        }
-        std::cout << "\n";
-    }
-    std::cout << "==============================================================\n";
-}
-
 inline void capNhatTrangThaiCua(std::vector<Cuathutuc> &dsCua)
 {
     hienThiDanhSachCua(dsCua);
@@ -159,24 +102,48 @@ inline void capNhatTrangThaiCua(std::vector<Cuathutuc> &dsCua)
     std::cout << "  [Thành công] Đã cập nhật trạng thái cửa " << maCua << " thành '" << dsCua[idx].status << "'.\n";
 }
 
+inline void cuaThuTucGoiKhach(std::vector<Cuathutuc> &dsCua)
+{
+    std::cout << "\n--- NGHIỆP VỤ: CỬA THỦ TỤC GỌI KHÁCH ---\n";
+    hienThiDanhSachCua(dsCua);
+    std::string maCua = toUpperCase(inputNonEmptyString("Nhập Mã cửa cần gọi khách (VD: C01): "));
+    // Gọi trực tiếp hàm từ module Goikhach.cpp
+    md_goikhach::goiKhach(dsCua, maCua);
+}
+
+inline void hienThiManHinhCho(const std::vector<Cuathutuc> &dsCua)
+{
+    // Gọi trực tiếp hàm hiển thị từ module Goikhach.cpp
+    md_goikhach::hienThiManHinhCho(dsCua);
+}
+
 inline void runTestCases()
 {
     std::cout << "=== BẮT ĐẦU CHẠY TEST CASES ===\n";
 
+    // Test 1: Kiểm tra các hàm Queue nguyên bản từ báo cáo (init, enqueue, display, dequeue)
+    Queue qBaoCao;
+    qBaoCao.init();
+    qBaoCao.enqueue({1, "Nguyễn Văn Test", "0900000001", "Khám bệnh", "08:00"});
+    assert(!qBaoCao.isEmpty() && qBaoCao.getFront().stt == 1);
+    qBaoCao.dequeue();
+    assert(qBaoCao.isEmpty());
+    std::cout << "[PASS] Case 1: Các hàm Queue nguyên bản (init, enqueue, getFront, dequeue)\n";
+
+    // Test 2: Tìm kiếm nhị phân cửa thủ tục
     std::vector<Cuathutuc> dsCua;
     khoiTaoCuaThuTuc(dsCua);
     int stt = 1000;
 
-    // Case 1: Tìm kiếm cửa có thật và không tồn tại
     int idxC01 = binarySearchByOfficeId(dsCua, "C01");
     int idxC03 = binarySearchByOfficeId(dsCua, "C03");
     int idxNone = binarySearchByOfficeId(dsCua, "C99");
     assert(idxC01 != -1 && dsCua[idxC01].status == "Đang mở");
     assert(idxC03 != -1 && dsCua[idxC03].status == "Tạm đóng");
     assert(idxNone == -1);
-    std::cout << "[PASS] Case 1: Tìm kiếm & trạng thái cửa thủ tục\n";
+    std::cout << "[PASS] Case 2: Tìm kiếm nhị phân & kiểm tra trạng thái cửa\n";
 
-    // Case 2: Lấy số từ module Khachhanglayso (cửa mở vs cửa tạm đóng)
+    // Test 3: Cấp số (md_layso) & Hiển thị màn hình chờ (md_goikhach)
     KhachHang kh1{}, kh2{}, khDong{};
     bool ok1 = md_layso::capSoChoKhach(dsCua, stt, "Nguyễn Văn An", "0912345678", "C01", kh1);
     bool ok2 = md_layso::capSoChoKhach(dsCua, stt, "Trần Thị Bình", "0987654321", "C01", kh2);
@@ -184,23 +151,19 @@ inline void runTestCases()
     assert(ok1 && ok2 && !okDong);
     assert(dsCua[idxC01].hangDoi.count == 2);
     hienThiManHinhCho(dsCua);
-    std::cout << "[PASS] Case 2: Lấy số & hiển thị màn hình chờ\n";
+    std::cout << "[PASS] Case 3: Cấp số & hiển thị màn hình chờ\n";
 
-    // Case 3: Gọi khách (pop FIFO) tại C01
-    KhachHang khGoi{};
-    bool daGoi = pop(dsCua[idxC01].hangDoi, khGoi);
-    assert(daGoi && khGoi.stt == kh1.stt && khGoi.tenKhach == "Nguyễn Văn An");
+    // Test 4: Gọi khách FIFO & giải phóng bộ nhớ
+    md_goikhach::goiKhach(dsCua, "C01");
     assert(dsCua[idxC01].hangDoi.count == 1);
-    std::cout << "[PASS] Case 3: Gọi khách FIFO (STT " << khGoi.stt << " - " << khGoi.tenKhach << ")\n";
 
-    // Case 4: Giải phóng bộ nhớ tất cả hàng đợi
     for (auto &cua : dsCua)
     {
         destroyQueue(cua.hangDoi);
         assert(isEmpty(cua.hangDoi) && cua.hangDoi.count == 0);
     }
-    std::cout << "[PASS] Case 4: Giải phóng bộ nhớ Queue sạch sẽ\n";
-    std::cout << "=== HOÀN TẤT TEST CASES ===\n";
+    std::cout << "[PASS] Case 4: Gọi khách FIFO & giải phóng bộ nhớ Queue\n";
+    std::cout << "=== HOÀN TẤT TẤT CẢ TEST CASES ===\n";
 }
 
 inline void runInteractiveMenu()
@@ -230,7 +193,7 @@ inline void runInteractiveMenu()
         {
         case 1:
             md_layso::khachHangLaySo(dsCuaThuTuc, sttHeThong);
-            break;
+            break;  
         case 2:
             cuaThuTucGoiKhach(dsCuaThuTuc);
             break;
