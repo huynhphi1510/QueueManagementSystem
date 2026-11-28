@@ -7,9 +7,21 @@
 #include <iomanip>
 #include <cassert>
 
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
 #include "Cuathutuc.h"
 #include "Khachhanglayso.cpp"
 #include "Goikhach.cpp"
+
+inline void thietLapUTF8Console()
+{
+#ifdef _WIN32
+    SetConsoleOutputCP(CP_UTF8);
+    SetConsoleCP(CP_UTF8);
+#endif
+}
 
 inline void khoiTaoCuaThuTuc(std::vector<Cuathutuc> &dsCua)
 {
@@ -107,21 +119,19 @@ inline void cuaThuTucGoiKhach(std::vector<Cuathutuc> &dsCua)
     std::cout << "\n--- NGHIỆP VỤ: CỬA THỦ TỤC GỌI KHÁCH ---\n";
     hienThiDanhSachCua(dsCua);
     std::string maCua = toUpperCase(inputNonEmptyString("Nhập Mã cửa cần gọi khách (VD: C01): "));
-    // Gọi trực tiếp hàm từ module Goikhach.cpp
     md_goikhach::goiKhach(dsCua, maCua);
 }
 
 inline void hienThiManHinhCho(const std::vector<Cuathutuc> &dsCua)
 {
-    // Gọi trực tiếp hàm hiển thị từ module Goikhach.cpp
     md_goikhach::hienThiManHinhCho(dsCua);
 }
 
 inline void runTestCases()
 {
+    thietLapUTF8Console();
     std::cout << "=== BẮT ĐẦU CHẠY TEST CASES ===\n";
 
-    // Test 1: Kiểm tra các hàm Queue nguyên bản từ báo cáo (init, enqueue, display, dequeue)
     Queue qBaoCao;
     qBaoCao.init();
     qBaoCao.enqueue({1, "Nguyễn Văn Test", "0900000001", "Khám bệnh", "08:00"});
@@ -130,7 +140,6 @@ inline void runTestCases()
     assert(qBaoCao.isEmpty());
     std::cout << "[PASS] Case 1: Các hàm Queue nguyên bản (init, enqueue, getFront, dequeue)\n";
 
-    // Test 2: Tìm kiếm nhị phân cửa thủ tục
     std::vector<Cuathutuc> dsCua;
     khoiTaoCuaThuTuc(dsCua);
     int stt = 1000;
@@ -143,7 +152,6 @@ inline void runTestCases()
     assert(idxNone == -1);
     std::cout << "[PASS] Case 2: Tìm kiếm nhị phân & kiểm tra trạng thái cửa\n";
 
-    // Test 3: Cấp số (md_layso) & Hiển thị màn hình chờ (md_goikhach)
     KhachHang kh1{}, kh2{}, khDong{};
     bool ok1 = md_layso::capSoChoKhach(dsCua, stt, "Nguyễn Văn An", "0912345678", "C01", kh1);
     bool ok2 = md_layso::capSoChoKhach(dsCua, stt, "Trần Thị Bình", "0987654321", "C01", kh2);
@@ -153,7 +161,6 @@ inline void runTestCases()
     hienThiManHinhCho(dsCua);
     std::cout << "[PASS] Case 3: Cấp số & hiển thị màn hình chờ\n";
 
-    // Test 4: Gọi khách FIFO & giải phóng bộ nhớ
     md_goikhach::goiKhach(dsCua, "C01");
     assert(dsCua[idxC01].hangDoi.count == 1);
 
@@ -168,6 +175,7 @@ inline void runTestCases()
 
 inline void runInteractiveMenu()
 {
+    thietLapUTF8Console();
     std::vector<Cuathutuc> dsCuaThuTuc;
     khoiTaoCuaThuTuc(dsCuaThuTuc);
     int sttHeThong = 1000;
@@ -193,7 +201,7 @@ inline void runInteractiveMenu()
         {
         case 1:
             md_layso::khachHangLaySo(dsCuaThuTuc, sttHeThong);
-            break;  
+            break;
         case 2:
             cuaThuTucGoiKhach(dsCuaThuTuc);
             break;

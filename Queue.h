@@ -51,7 +51,7 @@ struct Queue
     {
         if (isEmpty())
         {
-            std::cout << "Hang doi dang trong!\n";
+            std::cout << "Hàng đợi đang trống!\n";
             return;
         }
         Node *temp = frontNode;
@@ -78,7 +78,7 @@ struct Queue
         }
         Node *temp = frontNode;
         std::cout << "---------------------------------------------------------\n";
-        std::cout << " STT\t| Ho va Ten Khach Hang\t\t| Muc Dich\n";
+        std::cout << " STT\t| Họ và Tên Khách Hàng\t\t| Mục Đích\n";
         std::cout << "---------------------------------------------------------\n";
         while (temp != nullptr)
         {

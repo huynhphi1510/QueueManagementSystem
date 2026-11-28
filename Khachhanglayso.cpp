@@ -24,10 +24,10 @@ namespace md_layso
     };
 
     const Purpose PURPOSES[NUM_PURPOSES] = {
-        {1, "Nop ho so"},
-        {2, "Nhan ket qua"},
-        {3, "Tra cuu - Tu van"},
-        {4, "Thanh toan le phi"}};
+        {1, "Nộp hồ sơ"},
+        {2, "Nhận kết quả"},
+        {3, "Tra cứu - Tư vấn"},
+        {4, "Thanh toán lệ phí"}};
 
     struct Ticket
     {
@@ -224,7 +224,6 @@ namespace md_layso
         std::cout << "  +==========================================+\n";
     }
 
-    // Hàm cầu nối để cấp số trực tiếp vào danh sách Cuathutuc khi chạy chung với Giaodien/main
     inline bool capSoVaoCuaThuTuc(std::vector<Cuathutuc> &dsCua, int &sttTuDong,
                                   const std::string &ten, const std::string &sdt,
                                   const std::string &maCua, KhachHang &outKh)
